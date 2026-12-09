@@ -1,7 +1,7 @@
 const API_BASE = import.meta.env.VITE_API_URL ?? '';
 
 export async function apiGet<T>(path: string): Promise<T> {
-  const response = await fetch(`${API_BASE}${path}`, { headers: { accept: 'application/json' } });
+  const response = await fetch(`${API_BASE}${path}`, { credentials: 'include', headers: { accept: 'application/json' } });
   const payload = await response.json().catch(() => ({})) as { error?: string; detail?: string };
   if (!response.ok) throw new Error(payload.detail || payload.error || `Error HTTP ${response.status}`);
   return payload as T;

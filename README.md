@@ -49,13 +49,14 @@ El estado de cada componente y sus limitaciones están descritos en [docs/seguim
 
 ## Base de datos y gestión de datos
 
-**Actualmente no hay una base de datos persistente implementada.** No se debe afirmar que el proyecto utiliza MySQL, PostgreSQL, SQL Server, MongoDB u otra base de datos.
+**Las cuentas de acceso se guardan en SQL Server.** Los datos de mercado continúan llegando desde proveedores externos y el backend mantiene una caché temporal en memoria; no se guardan historiales propios de precios.
 
-La aplicación consulta proveedores externos. El backend mantiene una caché temporal en memoria para cotizaciones; esa caché se pierde al reiniciar el servidor. No existe en esta versión un repositorio histórico propio ni persistencia de usuarios.
+La aplicación consulta proveedores externos para los precios. El backend mantiene una caché temporal en memoria para cotizaciones; esa caché se pierde al reiniciar el servidor. No existe en esta versión un repositorio histórico propio de precios.
 
 - **Criptomonedas:** Binance Spot REST para tickers e históricos OHLCV; WebSocket público para actualizaciones de precios.
 - **Divisas:** Frankfurter API v2 para tasas de referencia e historiales diarios.
 - **Gestión:** validación de respuestas, manejo de errores, caché temporal y presentación de fuente/fecha cuando está disponible.
+- **Cuentas:** registro e inicio con correo y contraseña; hashes scrypt y sesión mediante cookie HttpOnly.
 - **Frecuencia:** Binance ofrece datos de mercado y stream; Frankfurter proporciona tasas de referencia, no cotizaciones intradía de trading.
 
 Más detalles: [fuentes y APIs](docs/arquitectura/apis.md) y [estado del proyecto](docs/seguimiento/matriz-rubrica.md).

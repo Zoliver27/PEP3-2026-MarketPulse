@@ -1,0 +1,20 @@
+IF DB_ID(N'MarketPulse') IS NULL
+BEGIN
+  CREATE DATABASE [MarketPulse];
+END;
+GO
+
+USE [MarketPulse];
+GO
+
+IF OBJECT_ID(N'dbo.Users', N'U') IS NULL
+BEGIN
+  CREATE TABLE dbo.Users (
+    Id INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_Users PRIMARY KEY,
+    Email NVARCHAR(254) NOT NULL,
+    PasswordHash VARCHAR(160) NOT NULL,
+    CreatedAt DATETIME2(0) NOT NULL CONSTRAINT DF_Users_CreatedAt DEFAULT SYSUTCDATETIME(),
+    CONSTRAINT UQ_Users_Email UNIQUE (Email)
+  );
+END;
+GO

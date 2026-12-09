@@ -14,5 +14,15 @@ export const env = {
   binanceRestUrl: process.env.BINANCE_REST_URL ?? 'https://data-api.binance.vision',
   binanceStreamUrl: process.env.BINANCE_STREAM_URL ?? 'wss://data-stream.binance.vision/stream',
   frankfurterApiUrl: process.env.FRANKFURTER_API_URL ?? 'https://api.frankfurter.dev/v2',
-  marketCacheTtlMs: numberFromEnv(process.env.MARKET_CACHE_TTL_MS, 10_000)
+  marketCacheTtlMs: numberFromEnv(process.env.MARKET_CACHE_TTL_MS, 10_000),
+  sqlAuthMode: process.env.SQL_AUTH_MODE?.trim().toLowerCase() === 'windows' ? 'windows' as const : 'sql' as const,
+  sqlServer: process.env.SQL_SERVER ?? '',
+  sqlOdbcDriver: process.env.SQL_ODBC_DRIVER ?? 'ODBC Driver 18 for SQL Server',
+  sqlPort: numberFromEnv(process.env.SQL_PORT, 1433),
+  sqlDatabase: process.env.SQL_DATABASE ?? '',
+  sqlUser: process.env.SQL_USER ?? '',
+  sqlPassword: process.env.SQL_PASSWORD ?? '',
+  sqlEncrypt: process.env.SQL_ENCRYPT !== 'false',
+  sqlTrustServerCertificate: process.env.SQL_TRUST_SERVER_CERTIFICATE === 'true',
+  authSecret: process.env.AUTH_SECRET ?? ''
 };

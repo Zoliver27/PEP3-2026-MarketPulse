@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Activity, ArrowLeftRight, BookOpen, CircleHelp, Coins, Globe2, LayoutDashboard, RefreshCw, Search, ShieldCheck, Signal, X } from 'lucide-react';
 import MarketChart from './components/MarketChart';
+import AuthScreen from './components/AuthScreen';
 import { apiGet, compactMoney, formatDate, money, percent } from './services/api';
 import type { Analysis, Candle, CryptoAsset, FxRate, Horizon } from './types';
 
@@ -14,7 +15,7 @@ const navigation: Array<{ id: Page; label: string; icon: typeof LayoutDashboard 
   { id: 'about', label: 'Proyecto', icon: CircleHelp }
 ];
 
-export default function App() {
+function Dashboard({ onLogout }: { onLogout: () => void }) {
   const [page, setPage] = useState<Page>('dashboard');
   const [assets, setAssets] = useState<CryptoAsset[]>([]);
   const [fx, setFx] = useState<FxRate[]>([]);
@@ -122,7 +123,7 @@ export default function App() {
       <div className="sidebar-bottom"><div className="terminal-status"><span className={`status-dot ${stream ? 'online' : ''}`}/><div><strong>{stream ? 'Stream conectado' : 'Datos REST'}</strong><small>Binance public market data</small></div><Signal size={15}/></div><div className="sidebar-foot"><span>MARKET PULSE</span><span>v1.0.2</span></div></div>
     </aside>
     <main className="main-area">
-      <header className="topbar"><div className="topbar-left"><button className="mobile-menu icon-button" onClick={toggleMenu} aria-label="Alternar navegación"><span>☰</span></button><div className="breadcrumb">Markets <span>/</span> <strong>{navigation.find((n) => n.id === page)?.label}</strong></div></div><div className="topbar-right"><div className="market-clock"><span className={`status-dot ${stream ? 'online' : ''}`}/>{stream ? 'LIVE MARKET DATA' : 'REST FALLBACK'}<span className="clock-divider"/>{new Date(updatedAt).toLocaleTimeString('es-BO')}</div><button className={`icon-button refresh-button ${busy ? 'spinning' : ''}`} onClick={() => void refreshAll()} disabled={busy} aria-label="Actualizar datos"><RefreshCw size={16}/></button><button className="avatar avatar-button" onClick={() => navigate('about')}>MP</button></div></header>
+      <header className="topbar"><div className="topbar-left"><button className="mobile-menu icon-button" onClick={toggleMenu} aria-label="Alternar navegación"><span>☰</span></button><div className="breadcrumb">Markets <span>/</span> <strong>{navigation.find((n) => n.id === page)?.label}</strong></div></div><div className="topbar-right"><div className="market-clock"><span className={`status-dot ${stream ? 'online' : ''}`}/>{stream ? 'LIVE MARKET DATA' : 'REST FALLBACK'}<span className="clock-divider"/>{new Date(updatedAt).toLocaleTimeString('es-BO')}</div><button className={`icon-button refresh-button ${busy ? 'spinning' : ''}`} onClick={() => void refreshAll()} disabled={busy} aria-label="Actualizar datos"><RefreshCw size={16}/></button><button className="button button-outline logout-button" onClick={onLogout}>Cerrar sesión</button></div></header>
       <div className="page-content">
         {page === 'dashboard' && <><div className="page-heading"><div><div className="eyebrow"><span className="eyebrow-line"/> MARKET OVERVIEW</div><h1>Market <span>Overview</span></h1><p>Una vista clara del pulso de los mercados digitales.</p></div><div className="heading-actions"><span className="updated-label">Actualizado {formatDate(updatedAt)}</span><button className="button button-outline" onClick={() => void refreshAll()} disabled={busy}><RefreshCw size={15}/> Actualizar</button></div></div>
           <div className="metric-grid"><Metric label="Activos monitoreados" value={String(assets.length || '—')} sub="Criptomonedas Spot"/><Metric label="Activos en positivo" value={assets.length ? `${gainers}/${assets.length}` : '—'} sub="Mercado observado"/><Metric label="Volumen 24h" value={`$${compactMoney(totalVolume)}`} sub="Volumen cotizado en USDT"/><Metric label="Conexión" value={stream ? 'En vivo' : 'REST'} sub="Estado de Binance"/></div>
@@ -138,6 +139,29 @@ export default function App() {
       </div><footer className="main-footer"><span>© 2026 MARKET PULSE</span><span>Datos de terceros · no es asesoramiento financiero</span></footer>
     </main>{mobileOpen && <button className="nav-backdrop" onClick={() => setMobileOpen(false)} aria-label="Cerrar navegación"/>}
   </div>;
+}
+
+export default function App() {
+  const [email, setEmail] = useState<string | null>(null);
+  const [checking, setChecking] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/auth/me', { credentials: 'include', headers: { accept: 'application/json' } })
+      .then(async (response) => response.ok ? await response.json() as { user: { email: string } } : null)
+      .then((payload) => { if (active && payload) setEmail(payload.user.email); })
+      .catch(() => undefined)
+      .finally(() => { if (active) setChecking(false); });
+    return () => { active = false; };
+  }, []);
+
+  async function logout() {
+    await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' }).catch(() => undefined);
+    setEmail(null);
+  }
+
+  if (checking) return <main className="auth-page"><div className="auth-loading">Verificando sesión…</div></main>;
+  return email ? <Dashboard onLogout={() => void logout()}/> : <AuthScreen onAuthenticated={setEmail}/>;
 }
 
 function Metric({label,value,sub}:{label:string;value:string;sub:string}) { return <div className="metric-card"><div className="metric-label">{label}</div><div className="metric-value">{value}</div><div className="metric-sub">{sub}</div></div>; }
