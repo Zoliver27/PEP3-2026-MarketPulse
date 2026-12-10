@@ -7,6 +7,9 @@ function numberFromEnv(value: string | undefined, fallback: number): number {
   return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
 }
 
+// SMTP_PASS is the preferred name. SMTP_PASSWORD remains supported for compatibility.
+const smtpPassword = process.env.SMTP_PASS ?? process.env.SMTP_PASSWORD ?? '';
+
 export const env = {
   port: numberFromEnv(process.env.PORT, 4000),
   nodeEnv: process.env.NODE_ENV ?? 'development',
@@ -24,5 +27,17 @@ export const env = {
   sqlPassword: process.env.SQL_PASSWORD ?? '',
   sqlEncrypt: process.env.SQL_ENCRYPT !== 'false',
   sqlTrustServerCertificate: process.env.SQL_TRUST_SERVER_CERTIFICATE === 'true',
-  authSecret: process.env.AUTH_SECRET ?? ''
+  authSecret: process.env.AUTH_SECRET ?? '',
+  smtpHost: process.env.SMTP_HOST ?? '',
+  smtpPort: numberFromEnv(process.env.SMTP_PORT, 587),
+  smtpSecure: process.env.SMTP_SECURE === 'true',
+  smtpAuth: process.env.SMTP_AUTH === 'true' ||
+    (process.env.SMTP_AUTH !== 'false' && Boolean(process.env.SMTP_USER && smtpPassword)),
+  smtpUser: process.env.SMTP_USER ?? '',
+  smtpPassword,
+  smtpFrom: process.env.SMTP_FROM ?? ''
 };
+
+export const smtpConfigured = Boolean(
+  env.smtpHost && env.smtpFrom && (!env.smtpAuth || (env.smtpUser && env.smtpPassword))
+);
