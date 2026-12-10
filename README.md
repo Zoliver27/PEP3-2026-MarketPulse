@@ -160,6 +160,7 @@ Esta verificación automatizada no sustituye las pruebas manuales de pantallas n
 - [Arquitectura y APIs](docs/arquitectura/README.md)
 - [Requisitos](docs/requisitos/README.md)
 - [Manual de instalación](docs/manuales/instalacion.md)
+- [Configuración de correo SMTP](docs/manuales/correo-smtp.md)
 - [Manual de usuario](docs/manuales/manual_usuario.md)
 - [Pruebas](docs/manuales/pruebas.md)
 - [Matriz de la rúbrica](docs/seguimiento/matriz-rubrica.md)
