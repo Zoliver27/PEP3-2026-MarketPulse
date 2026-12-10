@@ -4,6 +4,8 @@
 
 - Node.js 20 o superior.
 - npm 10 o superior.
+- SQL Server instalado y en ejecución.
+- ODBC Driver 18 for SQL Server (o el controlador configurado en `.env`).
 - Conexión a Internet para consultar los proveedores financieros.
 - Visual Studio Code recomendado.
 
@@ -12,9 +14,11 @@
 1. Clonar o descargar el repositorio `PEP3-2026-MarketPulse`.
 2. Abrir la carpeta raíz del proyecto en Visual Studio Code.
 3. Abrir `Terminal > Nueva terminal`.
-4. Ejecutar `install.bat`. El script crea `.env` a partir de `.env.example` cuando no existe e instala las dependencias.
-5. Ejecutar `start.bat`.
-6. Abrir `http://localhost:5173`.
+4. En SQL Server Management Studio, abre y ejecuta `database/sqlserver.sql` con una cuenta que pueda crear la base `MarketPulse`. El script crea `dbo.Users` y `dbo.AlertPreferences` si no existen.
+5. Copia `.env.example` como `.env` y configúralo: para autenticación de Windows, la cuenta que ejecuta el backend debe tener permisos sobre la base `MarketPulse`. Revisa `SQL_SERVER`, `SQL_PORT`, `SQL_DATABASE` y reemplaza `AUTH_SECRET` por un valor aleatorio privado de al menos 32 caracteres.
+6. Ejecutar `install.bat`. El script crea `.env` a partir de `.env.example` cuando no existe e instala las dependencias.
+7. Ejecutar `start.bat`.
+8. Abrir `http://localhost:5173`.
 
 La API local se ejecuta en `http://localhost:4000`; comprobarla en `http://localhost:4000/api/health`.
 
@@ -28,15 +32,16 @@ npm run dev
 
 ## Variables de entorno
 
-- `PORT`: puerto de la API (por defecto 4000).
-- `NODE_ENV`: entorno de ejecución (`development` por defecto).
-- `FRONTEND_ORIGIN`: origen o lista separada por comas de orígenes permitidos por CORS.
-- `BINANCE_REST_URL`: URL base REST de Binance.
-- `BINANCE_STREAM_URL`: URL del WebSocket combinado de Binance.
-- `FRANKFURTER_API_URL`: URL base de Frankfurter v2.
+- `PORT`, `NODE_ENV`, `FRONTEND_ORIGIN`: configuración de la API y CORS.
+- `BINANCE_REST_URL`, `BINANCE_STREAM_URL`, `FRANKFURTER_API_URL`: proveedores de datos públicos.
 - `MARKET_CACHE_TTL_MS`: duración de la caché de cotizaciones, en milisegundos.
+- `SQL_AUTH_MODE`: `windows` para autenticación integrada o `sql` para usuario y contraseña de SQL Server.
+- `SQL_SERVER`, `SQL_PORT`, `SQL_DATABASE`, `SQL_ODBC_DRIVER`: conexión a SQL Server.
+- `SQL_ENCRYPT`, `SQL_TRUST_SERVER_CERTIFICATE`: opciones TLS de SQL Server.
+- `AUTH_SECRET`: secreto aleatorio privado de al menos 32 caracteres para firmar sesiones.
+- `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_AUTH`, `SMTP_USER`, `SMTP_PASS` y `SMTP_FROM`: envío opcional de alertas por correo. También se admite `SMTP_PASSWORD` como nombre anterior de la contraseña.
 
-Los endpoints públicos utilizados en esta versión no requieren claves API. No guardar credenciales en GitHub.
+Consulta [Configuración de correo SMTP](correo-smtp.md) para Gmail y Mailpit. No guardes el archivo `.env`, contraseñas de aplicación ni otros secretos en GitHub.
 
 ## Comandos adicionales
 
@@ -47,7 +52,7 @@ npm run build
 npm start
 ```
 
-`npm start` inicia la API compilada. Para uso local de desarrollo, `npm run dev` inicia conjuntamente API y frontend.
+`npm start` inicia la API compilada. Para desarrollo, `npm run dev` inicia conjuntamente API y frontend.
 
 ## Producción
 
