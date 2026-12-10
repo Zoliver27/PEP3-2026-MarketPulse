@@ -7,6 +7,7 @@ import { marketRouter } from './routes/market.routes';
 import { analyticsRouter } from './routes/analytics.routes';
 import { fxRouter } from './routes/fx.routes';
 import { authRouter } from './routes/auth.routes';
+import { alertsRouter } from './routes/alerts.routes';
 import { authenticate } from './middleware/authenticate';
 
 export const app = express();
@@ -22,6 +23,7 @@ app.use('/api', authenticate);
 app.use('/api/market', marketRouter);
 app.use('/api/analytics', analyticsRouter);
 app.use('/api/fx', fxRouter);
+app.use('/api/alerts', alertsRouter);
 app.use((_req, res) => res.status(404).json({ error: 'Ruta no encontrada.' }));
 app.use((error: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
   const message = error instanceof Error ? error.message : 'Error interno inesperado.';
