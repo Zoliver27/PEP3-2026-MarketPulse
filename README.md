@@ -168,3 +168,16 @@ Esta verificación automatizada no sustituye las pruebas manuales de pantallas n
 ## Licencia y aviso
 
 El código propio se distribuye bajo MIT; consulta [LICENSE](LICENSE). Las estimaciones describen frecuencias históricas bajo una definición matemática, no garantizan resultados futuros y no constituyen asesoramiento financiero.
+
+
+## Entrega final — Data-Driven Solution Delivery
+
+La documentación específica de la rúbrica está organizada en:
+
+- [Plan de cumplimiento de los ocho entregables](docs/seguimiento/plan-entrega-rubrica.md)
+- [Manual técnico](docs/manuales/manual_tecnico.md)
+- [Validación estadística: estado, limitaciones y protocolo reproducible](docs/validacion/validacion-estadistica.md)
+- [Guía de defensa técnico-estadística](docs/presentaciones/guion-defensa-tecnico-estadistica.md)
+- [Guion del video comercial de 3 a 5 minutos](docs/presentaciones/guion-video-comercial.md)
+
+Estos documentos distinguen la funcionalidad implementada, las pruebas automatizadas existentes y la validación empírica aún pendiente. No se reportan métricas de mercado que no hayan sido ejecutadas y registradas.
