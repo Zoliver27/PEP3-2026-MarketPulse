@@ -21,7 +21,7 @@ Repositorio: [Zoliver27/PEP3-2026-MarketPulse](https://github.com/Zoliver27/PEP3
 - Backend: Node.js y Express.
 
 ### Base de datos
-**No existe una base de datos persistente implementada en esta versión.** Los proveedores entregan datos por API; el backend conserva cotizaciones temporalmente en memoria. La caché se pierde al reiniciar el servidor. No se debe declarar una tecnología de base de datos que no esté implementada.
+**SQL Server está implementado para cuentas de usuario y preferencias de alertas.** Los precios e históricos de mercado se obtienen de proveedores externos; el backend conserva cotizaciones temporalmente en memoria y esa caché se pierde al reiniciar el servidor. No existe persistencia propia del histórico de precios.
 
 ### Recopilación y gestión de datos
 - Binance Spot REST: tickers e históricos OHLCV de criptomonedas.
@@ -44,7 +44,7 @@ La estimación de avance **aproximadamente 80%** es una autoevaluación interna 
 | Indicadores técnicos | Incluido | SMA, EMA, RSI, MACD, Bollinger y volatilidad |
 | Backtesting walk-forward | Incluido | Métricas condicionadas a muestra suficiente |
 | Comparador | Implementado en la fuente v1.0.2 compartida; publicación y validación end-to-end pendientes | La copia local contiene dos series normalizadas a Base 100, intersección temporal y dos líneas. Falta probar con activos distintos y verificar la respuesta real del proveedor. |
-| Persistencia propia de datos | No implementada | No hay base de datos ni histórico propio |
+| Persistencia de cuentas y preferencias | Implementada | SQL Server almacena usuarios y preferencias de alertas; el histórico de precios no se persiste |
 | Pruebas automatizadas en CI | Aprobadas en la ejecución registrada | GitHub Actions completó `npm install`, `npm test`, `npm run typecheck` y `npm run build` en el run documentado. Esto no valida cambios locales posteriores. [Ver Run #44948013705](https://github.com/Zoliver27/PEP3-2026-MarketPulse/actions/runs/44948013705). |
 | Pruebas manuales y despliegue | Pendiente de validar | Pruebas visuales de v1.0.2, proveedores externos y hosting público |
 
