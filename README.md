@@ -181,3 +181,8 @@ La documentación específica de la rúbrica está organizada en:
 - [Guion del video comercial de 3 a 5 minutos](docs/presentaciones/guion-video-comercial.md)
 
 Estos documentos distinguen la funcionalidad implementada, las pruebas automatizadas existentes y la validación empírica aún pendiente. No se reportan métricas de mercado que no hayan sido ejecutadas y registradas.
+
+
+## Material de promoción
+
+- [Carpeta de promoción y ficha del video comercial](promocion/README.md)
