@@ -181,3 +181,11 @@ La documentación específica de la rúbrica está organizada en:
 - [Guion del video comercial de 3 a 5 minutos](docs/presentaciones/guion-video-comercial.md)
 
 Estos documentos distinguen la funcionalidad implementada, las pruebas automatizadas existentes y la validación empírica aún pendiente. No se reportan métricas de mercado que no hayan sido ejecutadas y registradas.
+
+
+## Cuenta y alertas por correo
+
+- [Configuración de SQL Server y autenticación](docs/manuales/autenticacion-sqlserver.md)
+- [Configuración de Gmail SMTP y alertas](docs/manuales/correo-smtp.md)
+
+Las contraseñas se almacenan mediante hash scrypt con sal aleatoria. Las alertas se envían al correo registrado por cada usuario cuando se alcanza el umbral configurado.

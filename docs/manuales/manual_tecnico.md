@@ -133,9 +133,13 @@ El backtest no es una simulación de rentabilidad: no incluye comisiones, spread
 - `GET /api/fx/pairs`: pares FX disponibles.
 - `GET /api/fx/pair/:base/:quote`: histórico y análisis FX.
 
-## 9. Seguridad y límites de despliegue
+## 9. Seguridad, autenticación y alertas
 
-La API aplica Helmet, CORS configurado, límite de solicitudes y validación de parámetros. En la rama `main` inspeccionada no se encuentra autenticación ni base de datos persistente. Hay una rama separada con cambios de autenticación SQL Server; esos cambios no deben describirse como parte de `main` mientras no se integren y validen.
+La API aplica Helmet, CORS configurado, límite de solicitudes y validación de parámetros. El registro e inicio de sesión se conectan a SQL Server mediante `msnodesqlv8` y autenticación de Windows o credenciales SQL configuradas en `.env`. Las contraseñas se procesan en el backend con `scrypt`, una sal aleatoria por cuenta y comparación de hash en tiempo constante; nunca se almacenan contraseñas en texto plano. Las sesiones se firman con HMAC-SHA256 y se transportan en una cookie `HttpOnly`, `SameSite=Lax`.
+
+La base `MarketPulse` contiene `dbo.Users` y `dbo.AlertPreferences`. La segunda tabla guarda únicamente la activación, umbral y periodo de espera de alertas por usuario. El monitor consulta la variación porcentual de 24 horas y, si alcanza el umbral, envía un correo al email registrado. Nodemailer utiliza SMTP; para Gmail se configura STARTTLS en el puerto 587 y una contraseña de aplicación en el `.env` local. Las credenciales SMTP y `AUTH_SECRET` nunca se suben a GitHub.
+
+Para la configuración paso a paso consulta [autenticación SQL Server](autenticacion-sqlserver.md) y [correo SMTP](correo-smtp.md). La conexión a SQL Server debe validarse en el equipo donde se ejecuta el backend; el repositorio no puede comprobar la instancia local del desarrollador.
 
 ## 10. Reproducibilidad
 
