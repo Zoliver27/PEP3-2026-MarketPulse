@@ -4,14 +4,20 @@ Esta carpeta reúne los materiales audiovisuales y de difusión del proyecto.
 
 ## Video comercial
 
-Archivo previsto: `MarketPulse_Promotion.mov`
+Archivo recibido: `MarketPulse_Promotion.mov`
 
 - Duración: 2 minutos y 33 segundos.
-- Formato recibido: MOV, video HEVC 1920×1080 y audio AAC.
-- Contenido: presentación de la identidad visual de Market Pulse y recorrido por las pantallas principales de análisis de criptomonedas y mercado.
+- Resolución: 1920 × 1080.
+- Frecuencia: 60 fps.
+- Formato: MOV con video HEVC/H.265 y audio AAC.
+- Tamaño recibido: 97.538.901 bytes (aprox. 93 MiB).
 
-Cuando se incorpore el archivo, debe mantenerse este nombre para que la referencia del material sea consistente. No se incluyen credenciales, archivos `.env` ni datos privados.
+El video está preparado para incorporarse con este nombre y en esta carpeta. **El archivo binario todavía no está presente en el repositorio**: la integración disponible de GitHub permite crear y actualizar archivos de texto, pero no transferir directamente un MOV de este tamaño. Por eso no se declara como subido ni se deja un enlace roto.
+
+Ruta prevista del recurso: `promocion/MarketPulse_Promotion.mov`.
 
 ## Uso
 
-Material de presentación académica del proyecto Market Pulse. Las capturas y cifras mostradas deben interpretarse según las limitaciones descritas en la documentación técnica y estadística.
+Material de presentación académica y difusión del proyecto Market Pulse. Las cifras y pantallas mostradas deben interpretarse según las limitaciones descritas en la documentación técnica y estadística.
+
+Antes de publicar el video, comprobar que no exponga credenciales, archivos `.env`, datos personales ni información privada de configuración.
