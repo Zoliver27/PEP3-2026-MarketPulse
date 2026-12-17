@@ -72,7 +72,7 @@ export default function AlertsSettings() {
     {open && <section style={panelStyle} aria-label="Configuración de alertas">
       <h3 style={{ margin: '0 0 6px', fontSize: 15 }}>Alertas de criptomonedas</h3>
       <p style={{ margin: '0 0 14px', color: '#a1a1aa', fontSize: 12, lineHeight: 1.5 }}>
-        Recibe un correo cuando un activo alcance el umbral de variación en 24 horas.
+        Market Pulse revisa los cambios del mercado periódicamente y te envía un correo cuando una criptomoneda alcanza el porcentaje que configuraste.
       </p>
       <label style={{ display: 'flex', alignItems: 'center', gap: 9, fontSize: 13, marginBottom: 13 }}>
         <input type="checkbox" checked={preferences.enabled} onChange={(event) => setPreferences({ ...preferences, enabled: event.target.checked })}/>
@@ -94,7 +94,7 @@ export default function AlertsSettings() {
       </div>
       {message && <p role="status" style={{ fontSize: 12, lineHeight: 1.45, margin: '12px 0 0', color: message.includes('correctamente') || message.includes('enviado') ? '#86efac' : '#fca5a5' }}>{message}</p>}
       <p style={{ fontSize: 11, color: '#71717a', lineHeight: 1.45, margin: '12px 0 0' }}>
-        El mensaje se envía al correo registrado en tu cuenta. El remitente se configura en el archivo local .env.
+        Recibirás avisos según el porcentaje mínimo y el tiempo de pausa que hayas elegido. Los cambios pueden variar mientras el mercado sigue activo.
       </p>
     </section>}
   </div>;

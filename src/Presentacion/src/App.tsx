@@ -131,7 +131,7 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
           {error && <div className="alert alert-error">{error}</div>}
           <div className="dashboard-grid"><section className="panel main-chart-panel"><div className="panel-header"><div><div className="panel-kicker">PRICE PERFORMANCE</div><h2>{selected?.name ?? 'Bitcoin'} <span className="symbol-tag">{symbol}/USDT</span></h2></div><div className="chart-controls">{(['1d','7d','30d','90d'] as const).map((p) => <button key={p} className={period === p ? 'period-active' : ''} onClick={() => setPeriod(p)}>{p.toUpperCase()}</button>)}</div></div><div className="chart-price-row"><strong>{selected ? money(selected.price, 'USD', selected.price < 1 ? 5 : 2) : '—'}</strong><span className={selected?.change24h && selected.change24h >= 0 ? 'positive' : 'negative'}>{selected ? percent(selected.change24h) : ''}</span></div><MarketChart data={history} height={285}/><div className="chart-foot">Fuente: Binance Spot · {history.length} observaciones</div></section>
             <section className="panel probability-panel"><div className="panel-header"><div><div className="panel-kicker">STATISTICAL MODEL</div><h2>Market probability</h2></div></div><div className="horizon-switch">{(['1h','24h','7d'] as Horizon[]).map((h) => <button key={h} className={horizon === h ? 'selected' : ''} onClick={() => setHorizon(h)}>{h}</button>)}</div>{analysis ? <><Probability label="Subida" value={analysis.probabilities.up}/><Probability label="Bajada" value={analysis.probabilities.down}/><Probability label="Estabilidad" value={analysis.probabilities.stable}/><div className="model-meta">n = {analysis.sampleSize} observaciones</div></> : <div className="empty-state">{analysisError || 'Calculando estimación...'}</div>}<div className="probability-disclaimer"><ShieldCheck size={14}/> Estimación estadística, no recomendación financiera.</div></section></div>
-          <section className="panel assets-panel"><div className="panel-header assets-header"><div><div className="panel-kicker">MARKET WATCHLIST</div><h2>Activos destacados</h2></div><div className="table-actions"><div className="search-box"><Search size={15}/><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar activo..."/></div><button className="text-action" onClick={() => navigate('crypto')}>Ver mercado</button></div></div><CryptoTable assets={filtered} selected={symbol} onSelect={(s) => { setSymbol(s); navigate('crypto'); }}/></section></>}
+          <section className="panel assets-panel"><div className="panel-header assets-header"><div><div className="panel-kicker">MARKET WATCHLIST</div><h2>Activos destacados</h2></div><div className="table-actions"><div className="search-box"><Search size={15}/><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar activo..."/></div><button className="text-action" onClick={() => navigate('crypto')}>Ver mercado</button></div></div><CryptoTable assets={filtered} selected={symbol} onSelect={(s) => { setSymbol(s); navigate('crypto'); }}/></section><MarketCommentary assets={assets} analysis={analysis} updatedAt={updatedAt}/></>}
         {page === 'crypto' && <><div className="page-heading"><div><div className="eyebrow"><span className="eyebrow-line"/> DIGITAL ASSETS</div><h1>Crypto <span>Markets</span></h1><p>Precios Spot, comportamiento histórico e inteligencia estadística.</p></div><button className="button button-outline" onClick={() => void refreshAll()}><RefreshCw size={15}/> Actualizar</button></div><section className="panel detail-main"><div className="panel-header"><div><div className="panel-kicker">ASSET DETAIL</div><h2>{selected?.name ?? symbol} ({symbol})</h2></div><strong>{selected ? money(selected.price) : '—'}</strong></div><MarketChart data={history} height={320}/><div className="horizon-switch">{(['1h','24h','7d'] as Horizon[]).map((h) => <button key={h} className={horizon === h ? 'selected' : ''} onClick={() => setHorizon(h)}>{h}</button>)}</div>{analysis ? <div className="detail-insights"><div><span>Subida</span><strong>{(analysis.probabilities.up*100).toFixed(1)}%</strong></div><div><span>Bajada</span><strong>{(analysis.probabilities.down*100).toFixed(1)}%</strong></div><div><span>Estabilidad</span><strong>{(analysis.probabilities.stable*100).toFixed(1)}%</strong></div><div><span>RSI 14</span><strong>{analysis.indicators.rsi14?.toFixed(1) ?? '—'}</strong></div></div> : <p>{analysisError}</p>}<CryptoTable assets={assets} selected={symbol} onSelect={setSymbol}/></section></>}
         {page === 'fx' && <><div className="page-heading"><div><div className="eyebrow"><span className="eyebrow-line"/> FOREIGN EXCHANGE</div><h1>Currency <span>Markets</span></h1><p>Tipos de cambio de referencia; no son cotizaciones intradía.</p></div><button className="button button-outline" onClick={() => void loadFx()}><RefreshCw size={15}/> Actualizar FX</button></div><section className="panel assets-panel"><div className="panel-header"><h2>Pares de divisas · referencia diaria</h2></div><div className="table-wrap"><table><thead><tr><th>PAR</th><th>TIPO DE CAMBIO</th><th>FECHA</th><th>FUENTE</th></tr></thead><tbody>{fx.map((item) => <tr key={item.pair} className={fxPair === item.pair ? 'row-selected' : ''} onClick={() => setFxPair(item.pair)}><td>{item.pair}</td><td>{item.rate?.toLocaleString('en-US',{maximumFractionDigits:6}) ?? 'No disponible'}</td><td>{item.date ?? '—'}</td><td>{item.source}</td></tr>)}</tbody></table></div></section><div className="fx-detail-grid"><section className="panel"><h2>{fxPair} · histórico diario</h2><MarketChart data={fxHistory} height={260} prefix=""/></section><section className="panel"><h2>Probabilidad a 7 días</h2>{fxAnalysis ? <><Probability label="Apreciación" value={fxAnalysis.probabilities.up}/><Probability label="Depreciación" value={fxAnalysis.probabilities.down}/><Probability label="Estabilidad" value={fxAnalysis.probabilities.stable}/></> : <p>{fxMessage || 'Selecciona un par con cobertura suficiente.'}</p>}</section></div></>}
         {page === 'compare' && <Compare assets={assets} a={compareA} b={compareB} setA={setCompareA} setB={setCompareB}/>}
@@ -163,6 +163,50 @@ export default function App() {
 
   if (checking) return <main className="auth-page"><div className="auth-loading">Verificando sesión…</div></main>;
   return email ? <Dashboard onLogout={() => void logout()}/> : <AuthScreen onAuthenticated={setEmail}/>;
+}
+
+
+function MarketCommentary({assets,analysis,updatedAt}:{assets:CryptoAsset[];analysis:Analysis|null;updatedAt:string}) {
+  const cards = assets.map((asset) => {
+    const change = asset.change24h;
+    const rangePct = asset.price > 0 ? ((asset.high24h - asset.low24h) / asset.price) * 100 : 0;
+    const volatilityHigh = analysis?.symbol === asset.symbol
+      ? analysis.volatility.level === 'Alta'
+      : rangePct >= 7;
+    const trend = analysis?.symbol === asset.symbol && analysis.trend !== 'No disponible'
+      ? analysis.trend
+      : change >= 1 ? 'Alcista' : change <= -1 ? 'Bajista' : 'Lateral';
+    let summary = '';
+    if (volatilityHigh) {
+      summary = `${asset.name} está mostrando bastante movimiento y su precio ha tenido subidas y bajadas marcadas. La situación puede cambiar en poco tiempo.`;
+    } else if (trend === 'Alcista') {
+      summary = change >= 5 ? `${asset.name} ha tenido una subida importante en las últimas 24 horas. El avance llama la atención, aunque todavía falta ver si logra sostenerse.` : `${asset.name} ha cerrado las últimas 24 horas al alza. Por ahora el balance es positivo, pero habrá que ver cómo se comporta después.`;
+    } else if (trend === 'Bajista') {
+      summary = change <= -5 ? `${asset.name} ha registrado una caída marcada en las últimas 24 horas. El precio podría seguir ajustándose o encontrar algo de estabilidad.` : `${asset.name} terminó las últimas 24 horas por debajo de su valor anterior. Todavía no está claro si la bajada continuará.`;
+    } else {
+      summary = `${asset.name} se ha mantenido relativamente estable durante el último día. No ha habido un cambio importante por ahora.`;
+    }
+    const scenario = trend === 'Alcista'
+      ? 'Si el precio sigue avanzando, el movimiento positivo podría mantenerse; si pierde fuerza, podría volver a estabilizarse.'
+      : trend === 'Bajista'
+        ? 'Si continúa la presión a la baja, podría seguir retrocediendo; si aparecen compras, también podría recuperar parte de lo perdido.'
+        : 'El precio podría continuar en un rango parecido o empezar a moverse con más fuerza hacia cualquiera de las dos direcciones.';
+    const evidence = analysis?.symbol === asset.symbol
+      ? `Cambio 24 h: ${change >= 0 ? '+' : ''}${change.toFixed(2)}% · Tendencia técnica: ${analysis.trend} · Volatilidad estimada: ${analysis.volatility.level} · RSI: ${analysis.indicators.rsi14?.toFixed(1) ?? 'sin dato'}.`
+      : `Cambio 24 h: ${change >= 0 ? '+' : ''}${change.toFixed(2)}% · Rango entre máximo y mínimo de 24 h: ${rangePct.toFixed(2)}% del precio actual.`;
+    return {asset,trend,summary,scenario,evidence,volatilityHigh};
+  });
+  return <section className="panel market-commentary-panel">
+    <div className="panel-header"><div><div className="panel-kicker">MARKET ANALYSIS</div><h2>Market analysis</h2></div><span className="commentary-updated">Actualizado {formatDate(updatedAt)}</span></div>
+    <p className="commentary-intro">Un resumen sencillo de los cambios recientes y de lo que podría pasar después.</p>
+    {cards.length ? <div className="commentary-grid">{cards.map(({asset,trend,summary,scenario,evidence,volatilityHigh}) => <article className="commentary-card" key={asset.symbol}>
+      <div className="commentary-card-head"><strong>{asset.name} <small>{asset.symbol}</small></strong><span className={`trend-badge ${trend.toLowerCase()}`}>{trend}</span></div>
+      <p>{summary}</p><div className="commentary-subhead">Qué podría venir</div><p>{scenario}</p>
+      {volatilityHigh && <div className="volatility-note">Hay bastante movimiento en el precio; la situación puede cambiar en poco tiempo.</div>}
+      <div className="commentary-evidence">Datos recientes: {evidence}</div>
+    </article>)}</div> : <div className="empty-state">Esperando datos del mercado para preparar el análisis.</div>}
+    <div className="commentary-disclaimer">El precio puede cambiar en cualquier momento, así que estas observaciones pueden variar. No son recomendaciones de compra o venta.</div>
+  </section>;
 }
 
 function Metric({label,value,sub}:{label:string;value:string;sub:string}) { return <div className="metric-card"><div className="metric-label">{label}</div><div className="metric-value">{value}</div><div className="metric-sub">{sub}</div></div>; }
