@@ -1,5 +1,8 @@
-# Manuales y validación
+# Manuales
 
-- [Instalación](instalacion.md): requisitos y ejecución local.
-- [Manual de usuario](manual_usuario.md): navegación e interpretación de la interfaz.
-- [Pruebas y validación](pruebas.md): pruebas automatizadas, comprobaciones manuales y estado verificado.
+- [Manual de usuario](manual_usuario.md)
+- [Manual técnico](manual_tecnico.md)
+- [Instalación](instalacion.md)
+- [Autenticación y SQL Server](autenticacion-sqlserver.md)
+- [Configuración de correo SMTP y alertas](correo-smtp.md)
+- [Pruebas](pruebas.md)
