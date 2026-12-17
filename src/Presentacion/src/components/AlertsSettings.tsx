@@ -1,7 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 
 type Preferences = { enabled: boolean; thresholdPct: number; cooldownMinutes: number };
-
 const defaults: Preferences = { enabled: false, thresholdPct: 5, cooldownMinutes: 60 };
 
 export default function AlertsSettings() {
@@ -26,12 +25,10 @@ export default function AlertsSettings() {
   }, [open]);
 
   async function save() {
-    setBusy(true);
-    setMessage('');
+    setBusy(true); setMessage('');
     try {
       const response = await fetch('/api/alerts/preferences', {
-        method: 'PUT',
-        credentials: 'include',
+        method: 'PUT', credentials: 'include',
         headers: { 'content-type': 'application/json', accept: 'application/json' },
         body: JSON.stringify(preferences)
       });
@@ -41,36 +38,29 @@ export default function AlertsSettings() {
       setMessage('Preferencias guardadas correctamente.');
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'No se pudieron guardar las preferencias.');
-    } finally {
-      setBusy(false);
-    }
+    } finally { setBusy(false); }
   }
 
   async function sendTest() {
-    setBusy(true);
-    setMessage('');
+    setBusy(true); setMessage('');
     try {
       const response = await fetch('/api/alerts/test-email', {
-        method: 'POST',
-        credentials: 'include',
-        headers: { accept: 'application/json' }
+        method: 'POST', credentials: 'include', headers: { accept: 'application/json' }
       });
       const payload = await response.json().catch(() => ({})) as { message?: string; error?: string };
       if (!response.ok) throw new Error(payload.error ?? 'No se pudo enviar el correo.');
       setMessage(payload.message ?? 'Correo de prueba enviado.');
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'No se pudo enviar el correo.');
-    } finally {
-      setBusy(false);
-    }
+    } finally { setBusy(false); }
   }
 
-  const panelStyle: React.CSSProperties = {
+  const panelStyle: CSSProperties = {
     position: 'absolute', top: 'calc(100% + 12px)', right: 0, zIndex: 50,
     width: 310, padding: 18, borderRadius: 12, border: '1px solid #30303a',
     background: '#17171e', color: '#f4f4f5', boxShadow: '0 16px 40px #0008'
   };
-  const fieldStyle: React.CSSProperties = {
+  const fieldStyle: CSSProperties = {
     width: '100%', marginTop: 6, padding: '9px 10px', borderRadius: 7,
     border: '1px solid #383844', background: '#101016', color: '#f4f4f5'
   };
