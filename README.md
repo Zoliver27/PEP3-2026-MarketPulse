@@ -18,7 +18,7 @@ Las responsabilidades específicas de MARKET PULSE deben ser confirmadas por cad
 
 ## Avance del proyecto
 
-**Estimación interna orientativa del MVP funcional: aproximadamente 80%.** Es una autoevaluación inicial del equipo, no una certificación del docente ni una declaración de que el producto esté listo para producción. La estimación debe contrastarse con las funciones efectivamente probadas. La persistencia propia de datos y el despliegue público siguen pendientes. En el código fuente v1.0.2 compartido por el equipo, el comparador implementa dos series normalizadas a Base 100 y alineación temporal; la sincronización completa de esa versión a `main` y la validación end-to-end siguen pendientes.
+**Estimación interna orientativa del MVP funcional: aproximadamente 80%.** Es una autoevaluación inicial del equipo, no una certificación del docente ni una declaración de que el producto esté listo para producción. La estimación debe contrastarse con las funciones efectivamente probadas. La autenticación y las preferencias de alertas utilizan SQL Server; el histórico de precios no se conserva en una base de datos propia y el despliegue público sigue pendiente. En el código fuente v1.0.2 compartido por el equipo, el comparador implementa dos series normalizadas a Base 100 y alineación temporal; la sincronización completa de esa versión a `main` y la validación end-to-end siguen pendientes.
 
 Consulta la [matriz de cumplimiento de la rúbrica](docs/seguimiento/matriz-rubrica.md) para revisar componentes implementados y tareas pendientes.
 
@@ -49,9 +49,9 @@ El estado de cada componente y sus limitaciones están descritos en [docs/seguim
 
 ## Base de datos y gestión de datos
 
-**Actualmente no hay una base de datos persistente implementada.** No se debe afirmar que el proyecto utiliza MySQL, PostgreSQL, SQL Server, MongoDB u otra base de datos.
+**La aplicación utiliza SQL Server para las cuentas de usuario y las preferencias de alertas.** No almacena el histórico de precios de mercado en una base de datos propia.
 
-La aplicación consulta proveedores externos. El backend mantiene una caché temporal en memoria para cotizaciones; esa caché se pierde al reiniciar el servidor. No existe en esta versión un repositorio histórico propio ni persistencia de usuarios.
+La aplicación consulta proveedores externos. El backend mantiene una caché temporal en memoria para cotizaciones; esa caché se pierde al reiniciar el servidor. Las series históricas se vuelven a solicitar a Binance o Frankfurter.
 
 - **Criptomonedas:** Binance Spot REST para tickers e históricos OHLCV; WebSocket público para actualizaciones de precios.
 - **Divisas:** Frankfurter API v2 para tasas de referencia e historiales diarios.
