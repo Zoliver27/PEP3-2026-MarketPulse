@@ -1,80 +1,127 @@
 # Validación estadística de MARKET PULSE
 
-**Estado:** informe de revisión del código y protocolo de validación; no constituye certificación de precisión predictiva.  
-**Código revisado:** rama `main`, versión declarada 1.0.2.
+**Estado:** protocolo reproducible implementado; resultados empíricos pendientes de ejecutar desde un equipo con acceso a las APIs públicas. No se presentan métricas inventadas ni se afirma que el modelo haya demostrado capacidad predictiva.
 
-## 1. Datos y procedencia
+## 1. Objetivo
 
-| Conjunto | Fuente | Variables | Frecuencia | Uso |
-|---|---|---|---|---|
-| Criptomonedas | Binance Spot REST/WebSocket | OHLCV, ticker, variación y volumen | Ticker/stream y velas 1h o 1d | Gráficos, rendimientos, indicadores y probabilidades |
-| Divisas | Frankfurter API v2 | Fecha, moneda base, moneda cotizada, tasa | Referencia diaria | Histórico y análisis de horizonte de siete observaciones |
+Evaluar el comportamiento del estimador de probabilidades de Market Pulse con series históricas reales, respetando el orden temporal. La validación compara las probabilidades emitidas por el método con tres referencias: clasificador de clase mayoritaria, pronóstico uniforme y resultado observado.
 
-El repositorio no incluye un conjunto histórico propio reproducible ni conserva el histórico descargado después de reiniciar. Los proveedores pueden actualizar sus datos; por eso una ejecución posterior no necesariamente reproduce el mismo resultado.
+La evaluación es retrospectiva y académica. No demuestra rentabilidad ni garantiza resultados futuros.
 
-## 2. Qué está implementado y probado
+## 2. Fuentes y datos
 
-El archivo `tests/analytics/probability.test.ts` contiene tres pruebas automatizadas:
+| Caso | Fuente | Datos descargados | Horizonte evaluado |
+|---|---|---|---|
+| BTCUSDT | Binance Spot REST, endpoint de velas | Cierres de velas cerradas de 1 hora | 1 vela (1h) |
+| ETHUSDT | Binance Spot REST, endpoint de velas | Cierres de velas cerradas de 1 hora | 24 velas (24h) |
+| USD/BRL | Frankfurter API v2 | Tasas de referencia en días de publicación | 7 observaciones de publicación |
 
-1. La estimación queda indisponible cuando no se alcanza el mínimo de observaciones.
-2. Las probabilidades son finitas y suman uno con una serie sintética.
-3. El backtesting devuelve métricas cuando hay suficientes predicciones sintéticas.
+El script `scripts/validar_estadistica.py` descarga los datos directamente desde los proveedores, conserva los snapshots JSON y calcula un hash SHA-256 de cada archivo. Las tasas de Frankfurter son referencias diarias, no precios intradía ejecutables. En FX, el horizonte de siete pasos representa siete observaciones disponibles, no necesariamente siete días calendario.
 
-La documentación registra una ejecución de GitHub Actions que completó instalación, pruebas, chequeo de tipos y compilación: [Run #44948013705](https://github.com/Zoliver27/PEP3-2026-MarketPulse/actions/runs/44948013705). Esa ejecución corresponde al commit indicado en la documentación histórica, no debe interpretarse como prueba automática de cada cambio posterior.
+## 3. Preparación y control de calidad
 
-**Importante:** las pruebas usan series sintéticas generadas dentro del test. Verifican propiedades del código, no la exactitud de las estimaciones con datos reales de mercado.
+Antes de evaluar, el script:
+1. Descarga velas históricas en lotes y excluye la vela horaria que todavía está abierta.
+2. Elimina duplicados temporales, ordena las observaciones y conserva cierres válidos.
+3. Comprueba que los precios sean finitos y positivos.
+4. Comprueba que los timestamps estén ordenados y no duplicados.
+5. Para criptomonedas, detiene la evaluación si detecta intervalos horarios inesperados; no comprime silenciosamente los huecos.
+6. Guarda cada snapshot con fuente, símbolo, intervalo, fecha de descarga y SHA-256.
 
-## 3. Resultados que pueden afirmarse hoy
+La descarga utiliza proveedores externos. Una caída de red o un límite de API debe tratarse como una ejecución fallida, no como un resultado estadístico.
 
-- La implementación aplica rendimientos simples, clasificación en tres clases, umbral neutral y suavizado de Laplace.
-- Las probabilidades se normalizan y la prueba automatizada comprueba que suman uno.
-- El motor de intervalos utiliza la aproximación de Wilson con z=1.96.
-- El backtest separa temporalmente entrenamiento y evaluación, y evita utilizar observaciones posteriores para construir cada entrenamiento.
-- El código devuelve accuracy, precision, recall, matriz de confusión y Brier Score cuando dispone de suficientes predicciones.
+## 4. Método evaluado
 
-No se publican aquí valores de accuracy, Brier, precision o recall de activos reales porque el repositorio revisado no contiene un informe reproducible de esas ejecuciones. No se deben inventar porcentajes ni afirmar que el modelo supera al azar.
+Se replica el cálculo de `src/Logica/analytics/probability.ts`:
 
-## 4. Limitaciones estadísticas identificadas
+- Rendimiento simple a horizonte (h): (r_{t,h}=P_{t+h}/P_t-1).
+- Umbral neutral: (epsilon=\max(0.0005,0.1s)), donde (s) es la desviación estándar muestral de los rendimientos de entrenamiento.
+- Clase subida si (r>\epsilon); bajada si (r<-\epsilon); estabilidad en otro caso.
+- Suavizado de Laplace: (p_c=(n_c+1)/(n+3)), para las tres clases.
+- Ventana histórica máxima de 500 cierres previos.
+- Calentamiento: (\max(80,4h)) observaciones.
+- Evaluación walk-forward: el modelo se vuelve a ajustar con datos anteriores y avanza un horizonte por predicción. No utiliza observaciones futuras para entrenar esa predicción.
 
-1. **Dependencia serial:** los rendimientos de horizonte se solapan. Dos observaciones consecutivas pueden compartir la mayor parte de sus precios; por tanto, no son independientes.
-2. **Wilson:** la interpretación nominal del 95% depende de supuestos que el solapamiento puede vulnerar.
-3. **Muestra mínima:** 30 observaciones es un umbral operativo, no evidencia de suficiencia para todos los activos o regímenes.
-4. **FX:** siete pasos diarios son siete observaciones disponibles, normalmente días de publicación, no necesariamente siete días calendario.
-5. **Datos faltantes:** el motor filtra cierres no válidos antes de calcular rendimientos. Si hubiera huecos temporales, el filtrado puede comprimir el índice y cambiar el intervalo real entre precios; se debe controlar la continuidad temporal.
-6. **Volatilidad FX:** el código anualiza con 365 períodos diarios; para series de días hábiles debe revisarse si corresponde usar 252 y documentar la convención.
-7. **Indicadores:** RSI usa promedios simples y EMA se inicializa con el primer dato; no deben describirse como implementaciones exactas de todas las convenciones técnicas clásicas.
-8. **Backtest:** no incorpora costes de transacción, spread, slippage, liquidez ni ejecución y no es un backtest de rentabilidad.
-9. **Sin benchmark:** falta comparar el modelo con una referencia sencilla, por ejemplo frecuencia histórica global o clase mayoritaria, en exactamente las mismas fechas.
-10. **Sin calibración demostrada:** el Brier aislado no demuestra calibración; debe compararse con el benchmark y analizarse por períodos y clases.
+En el test, la clase predicha es la de mayor probabilidad. Debido al suavizado uniforme, coincide con la clase más frecuente en el entrenamiento (salvo empates, resueltos por el orden fijo de clases del código).
 
-## 5. Protocolo recomendado para completar la validación empírica
+## 5. Métricas y referencias
 
-Para cada activo y horizonte:
+- **Accuracy:** proporción de clases correctamente identificadas.
+- **Brier multicategoría:** promedio de la suma de los tres errores cuadrados entre las probabilidades estimadas y el vector one-hot de la clase observada. Menor es mejor.
+- **Brier de mayoría:** Brier de una predicción one-hot de la clase más frecuente en el entrenamiento.
+- **Brier uniforme:** Brier de asignar (1/3) a cada clase.
+- **Precisión y recall por clase:** permiten ver errores específicos de subida, bajada y estabilidad.
+- **Matriz de confusión:** filas = clase real; columnas = clase predicha.
+- **Distribución observada e intervalo de Wilson nominal del 95%:** describen la frecuencia de las clases en el conjunto de evaluación. No son una garantía de cobertura bajo dependencia temporal.
 
-1. Descargar y conservar un snapshot de datos con fecha, fuente, símbolo/par, intervalo y zona horaria.
-2. Verificar orden cronológico, duplicados, valores faltantes, precios no positivos y huecos de tiempo.
-3. Publicar cantidad de velas, cantidad de rendimientos válidos y período cubierto.
-4. Ejecutar el backtest walk-forward con los mismos parámetros que el producto.
-5. Ejecutar un benchmark de referencia sobre las mismas fechas y etiquetas.
-6. Reportar accuracy, Brier, precision, recall, matriz de confusión y distribución de clases para ambos.
-7. Comparar Brier del modelo con el benchmark; reportar diferencia y no afirmar mejora si el resultado no la respalda.
-8. Repetir en más de un activo y período, sin elegir solo los resultados favorables.
-9. Registrar errores, respuestas no disponibles y limitaciones del proveedor.
+El accuracy del modelo y el del clasificador de mayoría pueden coincidir por construcción: ambos eligen la clase modal del entrenamiento. Por eso no se debe interpretar esa igualdad como evidencia de mejora. El Brier permite comparar la calidad de las probabilidades frente a los pronósticos de referencia.
 
-### Tabla para completar con resultados reales
+## 6. Cómo ejecutar la validación con datos reales
 
-| Activo/par | Horizonte | Período | n entrenamiento/evaluación | Accuracy | Brier | Brier benchmark | Observaciones |
-|---|---|---|---:|---:|---:|---:|---|
-| BTC/USDT | 1h | Pendiente | Pendiente | Pendiente | Pendiente | Pendiente | Ejecutar y registrar |
-| ETH/USDT | 24h | Pendiente | Pendiente | Pendiente | Pendiente | Pendiente | Ejecutar y registrar |
-| USD/BOB | 7 observaciones | Pendiente | Pendiente | Pendiente | Pendiente | Pendiente | Considerar días de publicación |
+Requisitos: Python 3.10 o superior y conexión a Internet.
 
-No completar celdas con estimaciones inventadas. Adjuntar la salida real y el snapshot de datos que produjo cada resultado.
+Desde la carpeta raíz del proyecto:
 
-## 6. Supuestos y pertinencia
+```bash
+python scripts/validar_estadistica.py
+```
 
-El método estima proporciones históricas de clases definidas por un umbral neutral dependiente de la dispersión observada. Es pertinente como herramienta educativa de descripción y comparación de frecuencias. No modela causalidad, no incorpora variables macroeconómicas y no garantiza que la distribución histórica permanezca estable.
+El script crea o actualiza:
 
-## 7. Conclusión
+- `docs/validacion/datos/BTCUSDT_1h.json`
+- `docs/validacion/datos/ETHUSDT_1h.json`
+- `docs/validacion/datos/USD_BRL_frankfurter.json`
+- `docs/validacion/resultados/informe_validacion.json`
+- `docs/validacion/resultados/metricas_resumen.csv`
 
-MarketPulse implementa un estimador empírico y un procedimiento de evaluación temporal. La evidencia automatizada actual respalda propiedades básicas del software con datos sintéticos. Para sostener conclusiones sobre desempeño en mercados reales todavía se necesitan snapshots reproducibles, resultados reales de walk-forward y comparación con un benchmark. Hasta entonces, las probabilidades deben presentarse como frecuencias históricas estimadas, no como predicciones garantizadas.
+Conserva los snapshots junto al informe para que los resultados puedan auditarse. Cada ejecución descarga datos nuevos; por eso los resultados pueden cambiar con la fecha de evaluación y con correcciones del proveedor. El hash permite identificar el archivo exacto que produjo cada métrica.
+
+Si la descarga falla, revisa conexión, disponibilidad del proveedor y límites de consulta, y vuelve a ejecutar. No reemplaces datos ausentes con estimaciones manuales.
+
+## 7. Tabla de resultados
+
+Esta tabla se mantiene pendiente hasta que el script se ejecute correctamente y se revisen los archivos JSON/CSV generados. No se completan celdas con valores aproximados.
+
+| Caso | Observaciones | Predicciones de test | Accuracy | Brier MarketPulse | Brier mayoría | Brier uniforme |
+|---|---:|---:|---:|---:|---:|---:|
+| BTCUSDT · 1h | Pendiente de ejecución | Pendiente | Pendiente | Pendiente | Pendiente | Pendiente |
+| ETHUSDT · 24h | Pendiente de ejecución | Pendiente | Pendiente | Pendiente | Pendiente | Pendiente |
+| USD/BRL · 7 observaciones | Pendiente de ejecución | Pendiente | Pendiente | Pendiente | Pendiente | Pendiente |
+
+**Importante:** el entorno de preparación de esta documentación no tuvo resolución de red hacia las APIs públicas. Por tanto, no fue posible descargar ni verificar snapshots reales aquí. La validación queda lista para ejecutarse en el equipo local con Internet; hasta entonces, las métricas de mercado deben seguir figurando como pendientes.
+
+## 8. Pruebas automatizadas del software
+
+`tests/analytics/probability.test.ts` incluye pruebas con datos sintéticos para:
+1. informar indisponibilidad cuando no se alcanza la muestra mínima;
+2. comprobar que las probabilidades son finitas y suman uno;
+3. comprobar que el backtesting devuelve métricas cuando hay predicciones suficientes.
+
+Estas pruebas verifican propiedades del código, no precisión predictiva en mercados reales. La ejecución histórica de CI registrada en `docs/manuales/pruebas.md` corresponde a un commit anterior; no demuestra por sí sola que cada versión posterior haya pasado todas las comprobaciones.
+
+## 9. Limitaciones y amenazas a la validez
+
+1. **Dependencia temporal:** los rendimientos de horizonte pueden solaparse y no son observaciones independientes. Los intervalos de Wilson son nominales y pueden resultar demasiado estrechos.
+2. **Umbral variable:** el umbral neutral se estima con entrenamiento y puede cambiar entre periodos de volatilidad.
+3. **Muestra mínima:** 30 rendimientos es un umbral de disponibilidad del producto, no una garantía de potencia estadística.
+4. **Cambios de régimen:** las distribuciones pueden cambiar entre entrenamiento y evaluación.
+5. **FX:** Frankfurter publica tasas de referencia y no cotizaciones ejecutables; los siete pasos son días de publicación.
+6. **Huecos:** la evaluación cripto se detiene ante intervalos inesperados para no alterar silenciosamente la secuencia temporal.
+7. **Benchmarks:** la clase mayoritaria es una referencia de clasificación; el pronóstico uniforme es una referencia probabilística sencilla. Ninguno representa una estrategia de inversión.
+8. **Costos:** no se modelan comisiones, spread, slippage, liquidez, impuestos ni ejecución real.
+9. **Alcance:** tres series y un periodo de test no permiten generalizar a todos los activos, monedas, horizontes o regímenes de mercado.
+10. **Causalidad:** el método estima frecuencias históricas; no incorpora noticias ni variables explicativas y no identifica causas.
+
+## 10. Criterios de interpretación
+
+- Si el Brier MarketPulse es menor que ambos benchmarks, puede afirmarse que obtuvo menor error probabilístico en ese snapshot y periodo concretos.
+- Si mejora frente a uno, pero no frente al otro, debe indicarse exactamente esa diferencia.
+- Si es igual o mayor que ambos, no hay evidencia de mejora frente a las referencias elegidas.
+- Reporta cada activo y horizonte por separado, incluso si el resultado es desfavorable.
+- No declares que el sistema es rentable, que predice movimientos exponenciales o que garantiza una dirección futura.
+
+## 11. Conclusión
+
+El código implementa un estimador de frecuencias suavizadas y una evaluación temporal walk-forward. Las pruebas automatizadas existentes verifican propiedades básicas con datos sintéticos. El script de validación permite descargar, conservar y evaluar series reales con benchmarks y métricas reproducibles.
+
+**La evidencia empírica de desempeño en mercados reales sigue pendiente de ejecutar y revisar.** Hasta contar con los snapshots y el informe generado, no se debe afirmar que Market Pulse supera a los benchmarks ni atribuirle precisión predictiva demostrada.
