@@ -100,6 +100,13 @@ def evaluate(rows, symbol, interval, horizon, steps, expected_ms=None):
     matrix={a:{p:0 for p in CLASSES} for a in CLASSES}
     for a,p in zip(actuals,predicted): matrix[a][p]+=1
     dist=Counter(actuals)
+    pr={}
+    for cls in CLASSES:
+        tp=matrix[cls][cls]
+        fp=sum(matrix[a][cls] for a in CLASSES if a != cls)
+        fn=sum(matrix[cls][p] for p in CLASSES if p != cls)
+        pr[cls]={"precision":tp/(tp+fp) if tp+fp else 0.0,
+                 "recall":tp/(tp+fn) if tp+fn else 0.0}
     return {"symbol":symbol,"interval":interval,"horizon":horizon,"observations":len(rows),
       "test_samples":len(preds),"period_start_utc":datetime.fromtimestamp(rows[0]["timestamp"]/1000,timezone.utc).isoformat(),
       "period_end_utc":datetime.fromtimestamp(rows[-1]["timestamp"]/1000,timezone.utc).isoformat(),
@@ -108,7 +115,7 @@ def evaluate(rows, symbol, interval, horizon, steps, expected_ms=None):
       "brier_model":brier(model,actuals),"brier_majority_one_hot":brier(majority,actuals),
       "brier_uniform":brier(uniform,actuals),
       "class_distribution":{c:{"count":dist[c],"proportion":dist[c]/len(actuals),"wilson_95":wilson(dist[c],len(actuals))} for c in CLASSES},
-      "confusion_matrix_actual_rows_predicted_columns":matrix,"test_predictions":preds}
+      "confusion_matrix_actual_rows_predicted_columns":matrix,"precision_recall":pr,"test_predictions":preds}
 
 def save(name, rows, metadata):
     DATA.mkdir(parents=True,exist_ok=True)
