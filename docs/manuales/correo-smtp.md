@@ -6,7 +6,7 @@ Market Pulse puede enviar correos de prueba y alertas al email asociado a la cue
 
 1. Inicia sesión en la cuenta Gmail que será el remitente.
 2. Activa la verificación en dos pasos.
-3. Si Google permite crear **Contraseñas de aplicaciones**, genera una para Market Pulse y guárdala de forma privada. No uses tu contraseña normal de Gmail.
+3. Si Google permite crear **Contraseñas de aplicaciones**, genera una para Market Pulse y guárdala de forma privada. No uses tu contraseña normal de Gmail. La cuenta remitente de Market Pulse es `marketpulseofficialpep@gmail.com`.
 4. Edita el archivo local `.env` de la raíz del proyecto. No pongas credenciales en `.env.example` ni compartas el archivo.
 
 Configuración:
@@ -16,18 +16,18 @@ SMTP_HOST=smtp.gmail.com
 SMTP_PORT=587
 SMTP_SECURE=false
 SMTP_AUTH=true
-SMTP_USER=tu_cuenta@gmail.com
-SMTP_PASS=tu_contrasena_de_aplicacion
-SMTP_FROM=tu_cuenta@gmail.com
+SMTP_USER=marketpulseofficialpep@gmail.com
+SMTP_PASS=PEGA_AQUI_TU_CONTRASENA_DE_APLICACION
+SMTP_FROM=marketpulseofficialpep@gmail.com
 ```
 
 - `SMTP_HOST`: servidor SMTP de Gmail.
 - `SMTP_PORT=587`: puerto de envío con STARTTLS.
 - `SMTP_SECURE=false`: TLS se negocia mediante STARTTLS; Nodemailer exige la actualización TLS en el puerto 587.
 - `SMTP_AUTH=true`: habilita autenticación.
-- `SMTP_USER`: cuenta remitente.
+- `SMTP_USER`: `marketpulseofficialpep@gmail.com`.
 - `SMTP_PASS`: contraseña de aplicación de Google. También se acepta `SMTP_PASSWORD` por compatibilidad.
-- `SMTP_FROM`: remitente visible; usa la misma cuenta autorizada.
+- `SMTP_FROM`: `marketpulseofficialpep@gmail.com`, remitente visible autorizado.
 
 Guarda `.env` y reinicia el backend para que vuelva a leer las variables.
 
